@@ -1,4 +1,4 @@
-# Handoff — next session (updated 2026-11-30)
+# Handoff — next session (updated 2026-11-30, end of session 2)
 
 Current state of the project. `PROGRESS.md` has the short design log; `ARCHITECTURE.md` and
 `DETAILED_DESIGN.md` hold every decision and value. Trust the datasheets (`datasheets/` and the base
@@ -19,6 +19,13 @@ Parts guide: `docs/component_guide.html`.
 
 Remaining DRC warnings are intended: lib_footprint_mismatch on J7/J8/J9 (holes changed to 1.1 mm), SMA / switch
 silk outlines touching nearby pads on RX (clipped by the fab).
+
+## Open items (found this session, not blocking)
+- Farnell / Mouser codes for TX and RX not looked up (incl. the yellow user LED Würth 150060YS75000).
+- RX silk: a few reference designators hidden for lack of space (D3, D4, U17 and some passives); cosmetic.
+- README links to the base repo `l-band-sfcw-radar`, which is private (404 for others).
+- SISO radar (base repo, not this one): LMX2594 OUTA pair on its TX board is 0.35 mm out of length match
+  (pre-existing); optional fix.
 
 ## Next steps
 1. **User review of TX and RX in KiCad** (not done yet). On RX look first at the long B.Cu runs (CAL_EN, supplies),
