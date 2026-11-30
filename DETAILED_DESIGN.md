@@ -563,6 +563,10 @@ is checked against the intent with `python tools/gen_rxp_schematic.py --check`. 
   pads) stay as they are.
 - **RX-H summing node N** is hand-routed straight (≈ 4 mm instead of the router's 9.8 mm loop past the E2 / SPI pins).
 
+- **User LEDs** (2026-11-30, user request): D3-D5 (yellow 0603) + 1k R77-R79 on Red Pitaya E1 pins 7 / 9 / 11
+  (DIO2_P / DIO3_P / DIO4_P), high = on, ≈ 1.3 mA; placed in a row above E1, left of the RX-V IF amplifier. Same
+  pins on the SISO radar's RX board.
+
 ### Recheck (2026-11-30)
 
 - Pin functions of every new part checked against its datasheet: TRF370417, THS4521, PE42520, GP2S1+,

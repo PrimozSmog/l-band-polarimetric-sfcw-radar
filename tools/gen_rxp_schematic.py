@@ -535,14 +535,29 @@ j8 = add("Connector_Generic:Conn_02x13_Odd_Even", "J8", "RP_E1", 419.1, 266.7, 0
          "Connector_PinSocket_2.54mm:PinSocket_2x13_P2.54mm_Vertical",
          fields={"Description": "Red Pitaya E1 stacking header (pass-through)"})
 N(j8, "25", "GND"); N(j8, "26", "GND")
+USER_LED = ("7", "9", "11")        # E1 7 = DIO2_P, 9 = DIO3_P, 11 = DIO4_P (same pins on the SISO radar)
 for n in range(1, 25):
-    if n != 10:
+    if n != 10 and str(n) not in USER_LED:
         s.nc(j8, str(n))
 rce = Rh("1k", 436.88, 261.62)
 W("CAL_EN_RP", (j8, "10"), (rce, "1"))
 rcp = R("100k", 444.5, 261.62, "CAL_EN", fields={"Description": "CAL_EN pull-down: cal off by default"})
 W("CAL_EN", (rce, "2"), (444.5, 261.62))
 s.label_at((444.5, 261.62), (1, 0), "CAL_EN")
+# user LEDs (software status): GPIO -> 1k -> LED -> GND, about 1.3 mA at 3.3 V. Rows under the pins,
+# 7.62 mm apart; pin 7 -> leftmost jog -> top row, so no wire crosses another
+x7_, _ = P(j8, "7")
+y11_ = P(j8, "11")[1]
+for k, pin in enumerate(USER_LED, 1):
+    pp = P(j8, pin)
+    xj, yr = x7_ - 15.24 + 2.54 * (k - 1), y11_ + 10.16 + 7.62 * (k - 1)
+    rl_ = Rh("1k", x7_ - 22.86, yr, fields={"Description": f"User LED {k} series resistor"})
+    W(f"USR{k}_RP", (j8, pin), (xj, pp[1]), (xj, yr), (rl_, "2"))
+    dk = add("Device:LED", "D", "YEL", x7_ - 31.75, yr, 0, "LED_SMD:LED_0603_1608Metric",
+             fields={"Description": f"User LED {k} (Red Pitaya E1 pin {pin}, high = on)"})
+    W(f"USR{k}", (dk, "2"), (rl_, "1"))
+    gd(dk, "1")
+text("User LEDs: E1 7 / 9 / 11 (DIO2_P / DIO3_P / DIO4_P), high = on", x7_ - 38.0, y11_ + 34.0, 1.27)
 j9 = add("Connector_Generic:Conn_02x13_Odd_Even", "J9", "RP_E2", 464.82, 266.7, 0,
          "Connector_PinSocket_2.54mm:PinSocket_2x13_P2.54mm_Vertical",
          fields={"Description": "Red Pitaya E2 stacking header (pass-through; SPI used by the TX board)"})

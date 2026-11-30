@@ -347,8 +347,11 @@ const B = [
     ["R12, R13","28.0k / 10.0k","","0402","U6 feedback: −1.176 V × (1 + 28k/10k) = −4.47 V."],
     ["C22, C23, C24","10 nF / 10 nF / 10 µF","","0402/0805","Noise-reduction, feed-forward and output capacitors."],
     ["D2 + R44","Green LED + 1k","150060GS75000","0603","+5V_LO present."]]},
+  {t:"User LEDs", n:"Three status LEDs for the software, driven straight from Red Pitaya GPIOs (high = on, ≈ 1.3 mA). Same pins on the SISO radar.", p:[
+    ["D3, D4, D5","LED yellow 0603","150060YS75000","0603","User LEDs 1 / 2 / 3 on E1 pins 7 / 9 / 11 (DIO2_P / DIO3_P / DIO4_P)."],
+    ["R77, R78, R79","1k","","0402","Series resistors from the GPIOs."]]},
   {t:"Stack connectors", n:"", p:[
-    ["J8","2×13 socket, 8.51 mm","SSQ-113-01-F-D","THT","E1. Uses pin 10 (DIO3_N = CAL_EN) and GND."],
+    ["J8","2×13 socket, 8.51 mm","SSQ-113-01-F-D","THT","E1. Uses pin 10 (DIO3_N = CAL_EN), pins 7 / 9 / 11 (user LEDs) and GND."],
     ["J9","2×13 socket, 8.51 mm","SSQ-113-01-F-D","THT","E2. GND only."]]}
   ]}
 

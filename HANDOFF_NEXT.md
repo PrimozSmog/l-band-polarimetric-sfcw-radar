@@ -43,7 +43,8 @@ silk outlines touching nearby pads on RX (clipped by the fab).
 - Loopback: TX CAL OUT (always on, ≈ −4.5 dBm) → coax → RX CAL IN → PE42520 (CAL_EN low = off = RF2 50 Ω, high =
   on = RF1) → GP2S1+ → 1k taps at the LNA inputs. Optional: leave CAL IN open, CAL_EN low, terminator on TX CAL OUT.
 - PE42520 logic (LS = 0): CTRL low → RF2, high → RF1. TX: TX_POL low (default) = J3 TX-H, high = J1 TX-V.
-- Red Pitaya pins: E1 pin 5 PA_EN, 6 LMX CE, 8 TX_POL (DIO2_N, low = TX-H), 10 CAL_EN (DIO3_N, low = cal off); E2 3–6 SPI.
+- Red Pitaya pins: E1 pin 5 PA_EN, 6 LMX CE, 8 TX_POL (DIO2_N, low = TX-H), 10 CAL_EN (DIO3_N, low = cal off), 7 / 9 / 11 user LEDs
+  on RX (DIO2_P / DIO3_P / DIO4_P, high = on; same pins on the SISO radar); E2 3–6 SPI.
 - RF tracks: 50 Ω GCPW, all bends tangent arcs (`tools/route/rf_fillet.py`).
 - 12 V supply: stack ≈ 1.8 A at 12 V; 12 V / 3 A supply.
 - RX SMAs ≥ 12.5 mm apart (cable nut + wrench). RX left-edge SMAs sit ≈ 10 mm above the TX SMAs.

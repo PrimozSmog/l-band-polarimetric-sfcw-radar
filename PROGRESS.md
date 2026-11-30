@@ -25,6 +25,8 @@ Short design log. Current state and how to continue: `HANDOFF_NEXT.md`. Decision
 - Recheck (2026-11-30): pinouts vs datasheets, coherency, lengths, I/Q balance, stack compatibility. Fixed the
   PE42520 control logic (RX cal off by default again; TX J3 = TX-H). RF bends on RX and TX turned into tangent
   arcs; RX-H summing node shortened. Both boards DRC 0, parity clean.
+- 2026-11-30: RX: 3 user LEDs (D3-D5 + 1k R77-R79) on E1 pins 7 / 9 / 11 (DIO2_P / DIO3_P / DIO4_P), high = on;
+  same pins and parts as on the SISO radar.
 
 ## Decisions
 - Board split and stack as the base project; power board unchanged (12 V passes up J7; TX and RX make their

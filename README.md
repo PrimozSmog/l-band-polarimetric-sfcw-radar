@@ -158,6 +158,7 @@ LT3045 LDOs; RX also a −4.5 V rail for the IF amplifiers).
 | E1 | 6 (DIO1_N) | LMX2594 CE (pulled up, default on) |
 | E1 | 8 (DIO2_N) | TX_POL: TX-H (low, default) / TX-V (high) |
 | E1 | 10 (DIO3_N) | CAL_EN: loopback on (high) / off (low, default) |
+| E1 | 7 / 9 / 11 (DIO2_P / DIO3_P / DIO4_P) | User LEDs D3 / D4 / D5 on the RX board (high = on) |
 | E1 | 25, 26 | GND |
 | OUT1 / OUT2 (SMA) | | DAC cos / sin 5 MHz → RX DAC I / DAC Q (software uses −sin, see `HANDOFF_NEXT.md`) |
 | IN1 / IN2 (SMA) | | ← RX IF-H / IF-V (LV range) |
