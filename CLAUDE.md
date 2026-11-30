@@ -39,8 +39,12 @@ Read ARCHITECTURE.md, then DETAILED_DESIGN.md (sections 1-8 hold every design de
 - **RX PCB done** (DRC 0, unconnected 0, parity clean). Floorplan, three layout pin swaps in the schematic
   (LO splitter ports, LO balun P/N, Q driver polarity -> software flips the sin sign), routing and the full
   scripted rebuild sequence: DETAILED_DESIGN.md section 8. Render `RX_board/rx_top.png`.
-- **Next:** user reviews TX and RX in KiCad; then fab files + BOM (`tools/export_fab.sh` from the base project),
-  stack fit check (RX on TX: heights, SMA cable routing, CAL OUT -> CAL IN cable crosses the stack).
+- RX SMAs re-spaced to >= 12.5 mm (cable nut + wrench), CAL IN on the top edge. One-shot rebuild:
+  `sh tools/rebuild_rx_pcb.sh`; fab files: `sh tools/export_fab.sh RX|TX`.
+- GitHub: `PrimozSmog/l-band-polarimetric-sfcw-radar` (private), structured like the base repo (fab/, docs/,
+  HANDOFF_NEXT.md, PROGRESS.md, STACK_assembly/). `HANDOFF_NEXT.md` is the detailed handoff.
+- **Next:** user reviews TX and RX in KiCad; pre-order review of the new footprints; Farnell BOMs for TX / RX;
+  1:1 fit check (`docs/fit_check_1to1.pdf`).
 - Cal is optional in use: leave CAL IN open with CAL_EN low, 50 ohm terminator on TX CAL OUT.
 - KiCad 10 python quirk: after `b.Remove()` of drawings/tracks the board wrappers break; do edits first,
   removals last, or split into separate processes.
