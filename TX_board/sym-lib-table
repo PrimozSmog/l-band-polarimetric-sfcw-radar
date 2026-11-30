@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "LBand_Radar") (type "KiCad") (uri "${KIPRJMOD}/../lib/LBand_Radar.kicad_sym") (options "") (descr "L-Band SFCW radar custom symbols"))
+)

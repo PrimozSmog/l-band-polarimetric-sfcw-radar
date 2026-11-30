@@ -1,0 +1,29 @@
+# KiCad local / generated
+*.lck
+~*.lck
+*.kicad_prl
+*-backups/
+.history/
+fp-info-cache
+*.bak*
+
+# Python
+__pycache__/
+*.pyc
+
+# Manufacturer datasheets: copyrighted, not redistributed (see docs/datasheets.md for the list)
+datasheets/
+
+# Fab gerbers are kept as the zip only
+RX_board/fab/gerbers/
+TX_board/fab/gerbers/
+POWER_board/fab/gerbers/
+
+# Generated board STEPs for the stack assembly view (tools/gen_stack_assembly.py)
+STACK_assembly/models/
+
+# Local Claude Code settings
+.claude/
+
+# Generated netlist (kicad-cli sch export netlist)
+RX_board/RX_board.net
