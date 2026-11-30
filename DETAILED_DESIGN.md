@@ -506,7 +506,7 @@ is checked against the intent with `python tools/gen_rxp_schematic.py --check`. 
 
 ### Floorplan (`tools/place_rxp.py`)
 
-- **LO section, left:** DAC I (J2, y 112.5), LO IN (J4, y 125), DAC Q (J3, y 134.6) on the left edge. TRF370417
+- **LO section, left:** DAC I (J2, y 112.5), LO IN (J4, y 125), DAC Q (J3, y 138) on the left edge. TRF370417
   at (117, 125.25) with the I driver (U7) right above and the Q driver (U8) right below: baseband pairs ~5 mm.
   LO amp -> 3 dB pad -> GP2S1+ (PS1) at y 125.58; from PS1 two straight, equal LO lines (11.5 mm) up / down
   to the baluns T1 / T2.
@@ -518,8 +518,12 @@ is checked against the intent with `python tools/gen_rxp_schematic.py --check`. 
   top edge at x 167; RX-V network below, IF-V SMA (J12) on the bottom edge at x 161.4. Both >= 30 mm from
   the THS4521s. The Q (H) / I (V) outputs reach their network on B.Cu (under the In1 / In2 GND planes); the
   summing nodes stay on F.Cu, small.
-- **Cal:** CAL IN (J5) on the right edge between RX-H and RX-V -> PE42520 -> GP2S1+ (PS2) -> two short lines
-  to the taps (49.9R termination + 1k tap right at each LNA input).
+- **Cal:** CAL IN (J5) on the top edge (x 180.5, top right corner) -> PE42520 -> GP2S1+ (PS2) -> taps above
+  both RF lines (49.9R termination + 1k tap right at each LNA input); CAL_V crosses RX-H on B.Cu.
+- **SMA spacing (user check, 2026-11-30):** at least 12.5 mm between neighbouring SMAs on every edge, so the cable
+  nut (8 mm across flats, 9.2 mm across corners) and a wrench fit: left 12.5 / 13 mm, right (RX-H, RX-V)
+  17.7 mm. CAL IN first sat between RX-H and RX-V at 8.85 mm pitch and moved to the top edge. The left-edge SMAs
+  sit ≈ 10 mm above the TX board's SMAs (same as the base project): straight plugs fit, tighten the TX ones first.
 - **Power:** buck bottom right; LDO RX-H top strip (under E2), LDO RX-V + fuse + diode beside J7, LDO LO bottom
   strip (above E1); -4.5 V (charge pump + TPS7A3301) left of RX-V, below the LO amp, >= 10 mm from U8.
   Bench jack J1 bottom left (opening on the left edge).
@@ -551,19 +555,22 @@ is checked against the intent with `python tools/gen_rxp_schematic.py --check`. 
 
 ### Build (all scripts, PCB editor closed)
 
+Everything below in one script: `sh tools/rebuild_rx_pcb.sh` (~15 min).
+
 1. `sh tools/build_rx_board.sh` (setup -> netlist import -> round outline -> stack sockets -> placement)
 2. `export_geom_tx.py RX_board/RX_board.kicad_pcb geom.json` -> `python tools/route/route_rxp.py geom.json
    routes.json` (system python, ~10 min) -> `route/apply_routes_rxp.py routes.json RX_board/RX_board.kicad_pcb`
    (GND zones on all four layers)
 3. `kicad-cli pcb drc --format json -o drc.json` -> `tools/rxp_finalize.py RX_board/RX_board.kicad_pcb drc.json`
    (removes the tracks DRC reports as dangling, SMA labels, title) -> `tools/rx_stitch_vias.py` (edge fence +
-   grid + gap fill GND vias) -> DRC again -> `tools/place_rx_silk.py` (moves colliding reference designators)
+   grid + gap fill GND vias) -> DRC again -> `tools/place_rx_silk.py` twice (moves colliding reference designators)
+4. Fab files: `sh tools/export_fab.sh RX` (gerber zip, CPL, assembly PDFs, KiCad BOM in `RX_board/fab/`)
 
 ### Result (2026-11-30)
 
 - DRC 0 errors, 0 unconnected, schematic parity clean. Warnings left: the 3 intended lib_footprint_mismatch on
-  the stack sockets J7 / J8 / J9 (as on TX), and the J2 / J3 SMA silk outline touching R14 / R23 (the fab
-  clips silk on pads). About 660 vias (286 routing / fan-out / RF stitching + 374 board stitching).
+  the stack sockets J7 / J8 / J9 (as on TX), and the J2 / J3 SMA and U11 silk outlines touching R14 / R23 / R43
+  (the fab clips silk on pads). About 660 vias (286 routing / fan-out / RF stitching + 374 board stitching).
 - Renders: `RX_board/rx_top.png` (3D), `RX_board/rx_copper.png` (pads, tracks: F orange, B cyan, vias).
 - Not reviewed by the user in KiCad yet. Things to look at first: the long B.Cu runs (CAL_EN from E1 pin 10
   to the cal switch, supplies), the IF networks (summing nodes) and the GCPW around the two ADL5380s.

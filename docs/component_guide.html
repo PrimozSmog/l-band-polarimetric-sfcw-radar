@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L-Band Polarimetric Radar Parts Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; per board a signal-chain strip, then functional blocks as tables. Sticky board switcher + filter. */
+:root{
+  --bg:#f5f6f4; --surface:#ffffff; --fg:#1b1f1d; --muted:#5d6762; --line:#d8ddd9;
+  --accent:#0b6e62; --accent-soft:#e1efec;
+  --rx:#1f5fa8; --tx:#b24a12; --pw:#3d7a1f; --dnp:#8a5a00; --dnp-bg:#fbf0d6;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121514; --surface:#1a1f1d; --fg:#e4e9e6; --muted:#9aa5a0; --line:#2e3532;
+  --accent:#4cc2b0; --accent-soft:#183330;
+  --rx:#7fb0ec; --tx:#f09a63; --pw:#94cf6e; --dnp:#f0c060; --dnp-bg:#352a12; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121514; --surface:#1a1f1d; --fg:#e4e9e6; --muted:#9aa5a0; --line:#2e3532;
+  --accent:#4cc2b0; --accent-soft:#183330;
+  --rx:#7fb0ec; --tx:#f09a63; --pw:#94cf6e; --dnp:#f0c060; --dnp-bg:#352a12; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:20px;padding-block:28px 64px}
+h1{font-family:var(--f-display);font-weight:700;font-size:1.9rem;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
+.lede{color:var(--muted);max-width:68ch;margin:0 0 18px}
+.stack{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:var(--f-mono);font-size:.82rem;margin-bottom:22px}
+.stack span{padding:4px 10px;border:1px solid var(--line);background:var(--surface);border-radius:4px}
+.stack i{color:var(--muted);font-style:normal}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font:600 .85rem var(--f-body);padding:7px 14px;border-radius:4px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.tabs button:focus-visible,#q:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#q{flex:1 1 220px;min-width:0;font:400 .9rem var(--f-body);padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--fg)}
+.legend{font-size:.8rem;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;margin:14px 0 0}
+.board{margin-top:34px}
+.board-head{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;border-bottom:2px solid var(--bc);padding-bottom:6px}
+.board-head h2{font-family:var(--f-display);font-size:1.45rem;margin:0;color:var(--bc)}
+.board-head .meta{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.board p.sum{max-width:72ch;margin:10px 0 14px}
+.chain{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 6px;font-family:var(--f-mono);font-size:.76rem}
+.chain b{font-weight:500;padding:3px 8px;border-radius:3px;background:var(--surface);border:1px solid var(--line)}
+.chain em{font-style:normal;color:var(--muted)}
+.chain-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:12px 0 4px}
+.block{margin-top:22px}
+.block h3{font-family:var(--f-display);font-size:1.02rem;margin:0 0 2px}
+.block .note{color:var(--muted);font-size:.88rem;margin:0 0 8px;max-width:76ch}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:4px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:680px}
+th,td{text-align:left;vertical-align:top;padding:7px 10px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;background:var(--bg)}
+td.ref{font-family:var(--f-mono);font-size:.82rem;white-space:nowrap;width:1%;font-weight:500}
+td.part{width:24%}
+td.part .v{font-weight:600}
+td.part .m{font-family:var(--f-mono);font-size:.74rem;color:var(--muted);display:block;word-break:break-all}
+td.pkg{font-family:var(--f-mono);font-size:.76rem;color:var(--muted);white-space:nowrap;width:1%}
+td.role{font-size:.9rem}
+tr.dnp td{background:var(--dnp-bg)}
+.tag{display:inline-block;font:600 .66rem var(--f-body);letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:3px;margin-left:6px;vertical-align:1px}
+.tag.dnp{color:var(--dnp);border:1px solid var(--dnp)}
+.tag.key{color:var(--accent);border:1px solid var(--accent)}
+.empty{color:var(--muted);padding:20px 0}
+.foot{margin-top:40px;color:var(--muted);font-size:.85rem;max-width:72ch}
+@media (max-width:520px){h1{font-size:1.5rem}}
+</style>
+
+<div class="wrap">
+  <h1>L-band polarimetric SFCW radar: what every part does</h1>
+  <p class="lede">Every component on the RX, TX and power boards, grouped by circuit block, with what it is for. Values and connections are taken from the current schematics (dual RX rev 0.1, TX rev 0.1, Power rev 0.1, 2026-11-30).</p>
+  <div class="stack" aria-label="Stack order, bottom to top">
+    <span>Red Pitaya</span><i>→ 18.6 mm →</i><span>Power board</span><i>→ 8.5 mm →</i><span>TX board</span><i>→ 8.5 mm →</i><span>RX board</span>
+  </div>
+
+  <div class="bar">
+    <div class="tabs" role="group" aria-label="Board">
+      <button type="button" data-b="all" aria-pressed="true">All boards</button>
+      <button type="button" data-b="pw" aria-pressed="false">Power</button>
+      <button type="button" data-b="tx" aria-pressed="false">TX</button>
+      <button type="button" data-b="rx" aria-pressed="false">RX</button>
+    </div>
+    <input id="q" type="search" placeholder="Filter: ref, value or purpose (e.g. C35, LT3045, decoupling)" aria-label="Filter components">
+  </div>
+  <div class="legend"><span><span class="tag key">key</span> main chip of the board</span><span><span class="tag dnp">DNP</span> footprint on the board, left empty (optional)</span></div>
+
+  <div id="out"></div>
+
+  <p class="foot">Not listed as parts: H1 to H4 on each board are the M3 mounting holes, tied to GND. J8/J9 on every board pass all 26 pins of the Red Pitaya extension connectors E1/E2 straight up the stack; the table only says which pins that board uses.</p>
+</div>
+
+<script>
+const B = [
+{ id:"pw", name:"Power board", meta:"POWER_board · rev 0.1 · sits directly on the Red Pitaya",
+  sum:"Takes the single external 12 V supply, protects it (overcurrent, reverse polarity, overvoltage), sends 12 V up the stack on J7 for TX and RX, and makes 5.12 V for the Red Pitaya, which it feeds through E2 pin 1. The diamond-shaped cut-out sits over the Red Pitaya heatsink.",
+  chains:[["12 V path","J1 jack / J2 terminal","F1 4 A PTC","Q1 reverse protection","D2 15 V TVS","+12 V","J7 → TX, RX"],
+          ["5 V path","+12 V","U1 buck 5.12 V","F2 2.5 A PTC","D4 6 V TVS","J9 E2 pin 1 → Red Pitaya"]],
+  blocks:[
+  {t:"12 V input and protection", n:"Use either the jack or the terminal, not both at once. Do not also power the Red Pitaya over USB.", p:[
+    ["J1","DC jack 2.0 mm pin (5.5 × 2.1 plug), 5 A","PJ-002AH","THT","12 V input socket. About 11 mm tall, so it pokes through the notch in the TX board."],
+    ["J2","Push-in terminal, 2-pos, 6 A","PTSM 0,5/2-2,5-H THR","THR","Second 12 V input, in parallel with J1, for bare wires. Tallest part under the TX board (7.1 mm)."],
+    ["F1","PTC fuse 4 A hold / 8 A trip, 16 V","MF-LSMF400/16X-2","2920","Resettable fuse on the whole input. Trips on a short anywhere in the stack."],
+    ["Q1","P-MOSFET −40 V, 11 mΩ","DMP4015SK3-13","TO-252","Reverse-polarity protection. Conducts only when the supply is connected the right way round, with much less loss than a diode."],
+    ["R1","10k","ERJ-2RKF1002X","0402","Pulls the Q1 gate to GND so the FET turns on when the polarity is correct."],
+    ["D1","Zener 12 V, 500 mW","BZT52C12","SOD-123","Clamps the Q1 gate-source voltage so the gate survives up to 15 V input."],
+    ["D2","TVS 15 V, 600 W","SMBJ15A","SMB","Absorbs voltage spikes on +12 V, e.g. when the supply is plugged in."],
+    ["C1","47 µF 35 V electrolytic","EEE-FK1V470P","6.3×5.4","Bulk capacitor. Its ESR also damps ringing from long supply leads at hot-plug."],
+    ["C2, C3","10 µF 25 V X7R","C1210C106K3RACTU","1210","12 V bulk ceramics."],
+    ["C4","220 nF 25 V","GRM155R61E224KE01D","0402","High-frequency decoupling of +12 V at the buck input."],
+    ["D3 + R2","Green LED + 4.7k","150060GS75000","0603","“12 V present” indicator."],
+    ["J7","1×4 elevated socket, 11.05 mm body","ESQ-104-13-G-S","THT","Private 12 V bus up the stack (pins 1-2 +12 V, 3-4 GND). Never goes through E1/E2."]]},
+  {t:"5.12 V buck for the Red Pitaya", n:"Output = 1 V × (1 + R5/R6) = 5.12 V. Starts at 9.4 V input, stops at 8.7 V.", p:[
+    ["U1","Buck converter 3 A, 1.4 MHz","LMR33630BDDAR","HSOP-8","Makes 5.12 V / 3 A from 12 V for the Red Pitaya.",1],
+    ["L1","3.3 µH, 8 A, shielded","XAL6030-332MEC","6×6 mm","Buck power inductor."],
+    ["C5","1 µF 25 V","GRM188R71E105KA12D","0603","Decoupling of the chip's internal VCC regulator."],
+    ["C6","100 nF","GRM155R71C104KA88D","0402","Bootstrap capacitor (BOOT to SW). Drives the high-side switch."],
+    ["R3, R4","100k / 15k","ERJ-2RKF…","0402","EN divider = input undervoltage lockout (9.4 V on, 8.7 V off), so a sagging supply does not brown out the Red Pitaya."],
+    ["R5, R6","100k / 24.3k 0.1 %","ERJ-2RKF1003X / ERA-2AEB2432X","0402","Feedback divider that sets 5.12 V."],
+    ["C7–C10","22 µF 16 V X7R","GRM32ER71C226KEA8L","1210","Output capacitors of the buck."],
+    ["C11","100 nF","GRM155R71C104KA88D","0402","High-frequency decoupling at the output."]]},
+  {t:"Red Pitaya 5 V output", n:"", p:[
+    ["F2","PTC fuse 2.5 A hold, 16 V","MF-MSMF250/16X-2","1812","Limits the current into the Red Pitaya."],
+    ["D4","TVS 6.0 V stand-off, 400 W","SMAJ6.0A","SMA","Overvoltage clamp on the Red Pitaya supply."],
+    ["C12","10 µF 16 V","GRM21BR61C106KE15L","0805","Local bulk on +5V_RP."],
+    ["D5 + R7","Green LED + 1k","150060GS75000","0603","“5 V to Red Pitaya” indicator."]]},
+  {t:"Stack connectors and mechanics", n:"", p:[
+    ["J8","2×13 elevated socket, 16.13 mm body","ESQ-113-34-G-D","THT","Plugs onto Red Pitaya E1 and carries all of its pins up. Seats on the RP header plastic."],
+    ["J9","2×13 elevated socket, 16.13 mm body","ESQ-113-34-G-D","THT","Plugs onto Red Pitaya E2. Pin 1 = +5 V into the Red Pitaya; SPI is passed through."],
+    ["(mech)","4 × M3 standoff F-F 20 mm","generic","","Red Pitaya → power board."],
+    ["(mech)","8 × M3 standoff F-F 12 mm","generic","","Power → TX and TX → RX (4 each)."]]}
+  ]},
+
+{ id:"tx", name:"TX board", meta:"TX_board · rev 0.1 · middle of the stack",
+  sum:"The signal source for both polarizations. One LMX2594 synthesizer locked to a 50 MHz TCXO makes 0.5–2.5 GHz. Output A goes through the PA, a low-pass filter and a 20 dB coupler to the PE42520 switch, which sends it to the TX-H or the TX-V antenna. The coupler's sample leaves on CAL OUT for the optional loopback calibration. Output B is the LO, sent by coax to the RX board, where the IQ modulator shifts it by 5 MHz.",
+  chains:[["TX path","Y1 50 MHz TCXO","U1 LMX2594 OUTA","T1 balun","π pad","U2 PHA-1H+ PA","FL1 low-pass 2.5 GHz","DC1 20 dB coupler","U6 PE42520","J1 TX-H / J3 TX-V"],
+          ["Loopback","DC1 coupled port","6 dB π pad","J4 CAL OUT → RX J5 CAL IN"],
+          ["LO path","U1 LMX2594 OUTB","T2 balun","π pad","J2 LO OUT → RX J4 LO IN"],
+          ["Power","J7 12 V","F1 + D1","U3 buck 5.65 V","U4 LDO 3.3 V (synth)  ·  U5 LDO 5.0 V (PA, switched)"]],
+  blocks:[
+  {t:"Reference oscillator", n:"The PLL doubles the 50 MHz to a 100 MHz phase-detector frequency.", p:[
+    ["Y1","TCXO 50 MHz, clipped sine","X1G0054210322 (TG2520SMN)","2.5×2.0","Frequency reference for the whole radar. All stability and phase noise starts here."],
+    ["R11","10 Ω","ERJ-2RKF10R0X","0402","With C18/C19, an RC filter on the TCXO supply (+3V3_XO)."],
+    ["C18, C19","1 µF + 100 nF","","0402/0603","TCXO supply decoupling."],
+    ["R12","0 Ω","ERJ-2GE0R00X","0402","Link from the TCXO output. Can be swapped for a resistor if needed."],
+    ["R13","10k // 10 pF (optional)","","0402","Optional TCXO load from the datasheet test circuit.","","dnp"],
+    ["C33","100 nF","","0402","AC-couples the reference into OSCinP."],
+    ["C34","100 nF","","0402","Terminates the unused OSCinM input to GND."]]},
+  {t:"LMX2594 synthesizer", n:"10 MHz–15 GHz PLL with built-in VCO. The VCO runs at 8–10 GHz and the output divider brings it down to 0.5–2.5 GHz on both outputs. Both outputs come from the same divider, so TX and LO keep a fixed phase relation after every retune.", p:[
+    ["U1","PLL synthesizer 15 GHz, VQFN-40","LMX2594RHAT","VQFN-40","Generates the radar frequency sweep for TX and LO. Programmed by the Red Pitaya over SPI.",1],
+    ["FB3, FB4, FB5","Ferrite bead 220 Ω @ 100 MHz","BLM18PG221SN1D","0603","Split +3V3 into separate VCO, digital and RF-output supplies so noise from one does not reach the others."],
+    ["C15, C16, C17","10 µF","GRM21BR61C106KE15L","0805","Bulk on +3V3_VCO, +3V3_DIG, +3V3_RF."],
+    ["C20, C21, C22","1 µF","GRM188R71E105KA12D","0603","Decoupling at the digital supply pins."],
+    ["C23","100 nF","","0402","Decoupling at the RF-output supply pin."],
+    ["C24, C25","1 µF","GRM155R61E105KE11D","0402","Decoupling at the VCO supply pins."],
+    ["C26, C32","1 µF","","0603","Internal regulator pins VREGIN and VREGVCO."],
+    ["C27, C28, C30, C31","10 µF / 1 µF","","0805/0402","Internal VCO bias and reference pins (VBIASVCO, VBIASVCO2, VBIASVARAC, VREFVCO). Values from the TI pin table."],
+    ["C29","10 µF 6.3 V","GRM155R60J106ME15D","0402","VrefVCO2 (pin 29) capacitor."]]},
+  {t:"Loop filter", n:"Passive 4th-order filter between the charge pump and the VCO tune input. Values from the TI evaluation board. Loop bandwidth ≈ 150 kHz.", p:[
+    ["C35","390 pF C0G","GRM1555C1H391JA01D","0402","Loop filter C1, directly at the charge-pump output."],
+    ["R15","68 Ω","any 68R 1 % 0402","0402","Loop filter R2 (sets the zero, with C36)."],
+    ["C36","68 nF","C0603C683K5RACTU","0603","Loop filter C2, the main integrating capacitor."],
+    ["R16","0 Ω","ERJ-2GE0R00X","0402","Loop filter R3 (bypassed)."],
+    ["C37","—","","0402","Loop filter C3, left open as in the TI design.","","dnp"],
+    ["R17","18 Ω","ERJ-2RKF18R0X","0402","Loop filter R4."],
+    ["C38","1.8 nF C0G","GRM1555C1H182JA01D","0402","Loop filter C4, at the VTUNE pin."],
+    ["TP1","Test point","","","VTUNE: probe the VCO tuning voltage during bring-up."]]},
+  {t:"Control from the Red Pitaya", n:"TX_POL changes the antenna. The PE42520 must not be switched with full PA power on it (20 dBm hot-switch limit): the software turns OUTA off over SPI, switches, waits ≈ 10 µs, then turns OUTA on again.", p:[
+    ["R32, R33, R34","33 Ω","ERJ-2RKF33R0X","0402","Series resistors on SCK, MOSI and CS. Damp ringing on the SPI lines."],
+    ["R31","100 Ω","ERJ-2RKF1000X","0402","MUXout → MISO. Register readback and lock-detect to the Red Pitaya."],
+    ["TP2","Test point","","","MUXOUT: lock detect / readback probe."],
+    ["R30","10k","ERJ-2RKF1002X","0402","Pull-up on CE (chip enable, RP DIO1_N), so the synthesizer is on by default."],
+    ["R28","1k","ERJ-2RKF1001X","0402","Series resistor on PA_EN from RP DIO1_P."],
+    ["R29","100k","ERJ-2RKF1003X","0402","Pull-down on PA_EN. The PA stays off until the Red Pitaya enables it."],
+    ["R40","1k","ERJ-2RKF1001X","0402","Series resistor on TX_POL from RP E1 pin 8 (DIO2_N)."],
+    ["R41","100k","ERJ-2RKF1003X","0402","Pull-down on TX_POL: TX-H by default."]]},
+  {t:"Output A: TX path to the antennas", n:"The LMX2594 outputs are open-collector and differential, so each needs a pull-up to 3.3 V and a balun.", p:[
+    ["R18, R19","49.9 Ω","ERJ-2RKF49R9X","0402","OUTA pull-ups / 50 Ω termination."],
+    ["L2","18 nH wirewound","LQW15AN18NG80D","0402","RF choke in the OUTA pull-up path."],
+    ["C39","10 nF","GRM155R71H103KA88D","0402","Decouples the pull-up node."],
+    ["C40, C41","100 pF C0G","GRM1555C1H101JA01D","0402","DC blocks between OUTA and the balun."],
+    ["T1","Balun 1:1, 10–6000 MHz","TCM1-63AX+","Mini-Circuits","Converts the differential OUTA to single-ended 50 Ω."],
+    ["R22","0 Ω","ERJ-2GE0R00X","0402","Series arm of a π attenuator pad. Fitted as 0 Ω = no attenuation."],
+    ["R23, R24","π pad shunts","","0402","Fit for attenuation if the PA is overdriven (3 dB: 17.6/292 Ω, 6 dB: 37.4/150 Ω, 10 dB: 71.2/96.3 Ω).","","dnp"],
+    ["C45","100 pF","","0402","DC block into the PA."],
+    ["U2","Power amplifier MMIC","PHA-1H+","SOT-89","Boosts the TX signal to ≈ +22 dBm. Input P1dB ≈ +8 dBm, so keep OUTA power low.",1],
+    ["L5","150 nH air core","1812SMS-R15JLC","1812","PA bias choke (low-frequency part)."],
+    ["L4","33 nH wirewound, SRF 3.6 GHz","LQW15AN33NG80D","0402","PA bias choke close to the pin (high-frequency part)."],
+    ["C46, C47, C48","100 pF / 100 nF / 10 µF","","0402/0805","PA supply decoupling, one value per frequency range."],
+    ["C49","100 pF","","0402","DC block between the PA output and the filter."],
+    ["FL1","Low-pass filter 2500 MHz","LFCN-2500+","FV1206","Removes PA harmonics before the antennas."],
+    ["DC1","Directional coupler 20 dB, 30–2500 MHz, 5 W","RDC-20-252-5WX+","TT2315","Takes a −20 dB sample of the TX signal for the loopback. Sits after the PA, so the loopback includes PA drift."],
+    ["R35","49.9 Ω","ERJ-2RKF49R9X","0402","Termination of the coupler's isolated port."],
+    ["U6","SPDT switch, absorptive, 9 kHz–13 GHz, 36 dBm","PE42520C-Z","QFN-16 3×3","TX-H / TX-V switch. The port that is off stays terminated in 50 Ω, so the idle antenna always sees the same load.",1],
+    ["C50","100 nF","","0402","U6 supply decoupling."],
+    ["J1","SMA jack, edge mount","SMA-J-P-H-ST-EM1","edge","TX-H, to the horizontal transmit antenna (default, TX_POL low)."],
+    ["J3","SMA jack, edge mount","SMA-J-P-H-ST-EM1","edge","TX-V, to the vertical transmit antenna (TX_POL high)."]]},
+  {t:"Loopback sample (CAL OUT)", n:"Always on, about −4.5 dBm. The on/off switch is on the RX board. If you do not use calibration, put a 50 Ω terminator on J4.", p:[
+    ["R38","37.4 Ω","","0402","Series arm of the 6 dB π pad on the coupled port."],
+    ["R37, R39","150 Ω","","0402","Shunt arms of the 6 dB pad (10 dB: 71.2/96.3 Ω, 3 dB: 17.6/292 Ω)."],
+    ["J4","SMA jack, edge mount","SMA-J-P-H-ST-EM1","edge","CAL OUT, coax to RX J5 “CAL IN”."]]},
+  {t:"Output B: LO to the RX board", n:"Same frequency as output A and coherent with it. On the RX board it drives the TRF370417 LO input (nominal +4 dBm, −5…+12 dBm).", p:[
+    ["R20, R21","49.9 Ω","ERJ-2RKF49R9X","0402","OUTB pull-ups / termination."],
+    ["L3","18 nH","LQW15AN18NG80D","0402","RF choke in the OUTB pull-up path."],
+    ["C42","10 nF","","0402","Decouples the pull-up node."],
+    ["C43, C44","100 pF","","0402","DC blocks into the balun."],
+    ["T2","Balun 1:1","TCM1-63AX+","Mini-Circuits","Differential OUTB → single-ended 50 Ω."],
+    ["R25","0 Ω","","0402","π pad series arm."],
+    ["R26, R27","π pad shunts","","0402","Fit to reduce the LO level.","","dnp"],
+    ["J2","SMA jack, edge mount","SMA-J-P-H-ST-EM1","edge","LO OUT, coax to RX J4 “LO IN”."]]},
+  {t:"Power", n:"Buck = 1 V × (1 + R1/R2) = 5.65 V. LT3045 output = 100 µA × SET resistor (33.2k → 3.32 V, 49.9k → 4.99 V).", p:[
+    ["J7","1×4 socket, 8.51 mm, long tail","SSQ-104-03-G-S","THT","12 V from the power board. Trim the tail to ~5 mm after soldering."],
+    ["F1","PTC 0.5 A hold","MF-NSMF050/16X-2","1206","Board fuse."],
+    ["D1","Schottky 2 A 40 V","SS24-E3/52T","SMA","Series diode: reverse protection when the board is powered alone."],
+    ["C1, C2","10 µF 25 V / 220 nF","","1210/0402","Buck input capacitors."],
+    ["U3","Buck converter 3 A","LMR33630BDDAR","HSOP-8","12 V → 5.65 V pre-regulator for both LDOs."],
+    ["L1","3.3 µH 8 A","XAL6030-332MEC","6×6 mm","Buck inductor."],
+    ["C3, C4","1 µF / 100 nF","","0603/0402","VCC decoupling and bootstrap capacitor."],
+    ["R1, R2","100k / 21.5k","","0402","Feedback divider, sets 5.65 V."],
+    ["C5, C6","22 µF 16 V","GRM32ER71C226KEA8L","1210","Buck output capacitors."],
+    ["FB1, FB2","Ferrite bead","BLM18PG221SN1D","0603","Filter the buck ripple before each LDO."],
+    ["U4","Ultra-low-noise LDO","LT3045EMSE#PBF","MSOP-12","Clean 3.3 V for the synthesizer, TCXO and the PE42520."],
+    ["C7, C8, C9, C10","10 µF / 100 nF / 4.7 µF / 10 µF","","","U4 input, SET (noise filtering) and output capacitors."],
+    ["R3","33.2k 0.1 %","ERA-2AEB3322X","0402","U4 SET resistor → 3.3 V."],
+    ["R4, R5","90.9k / 10k","","0402","U4 power-good threshold (PGFB)."],
+    ["U5","Ultra-low-noise LDO","LT3045EMSE#PBF","MSOP-12","5.0 V for the PA. Its EN pin is PA_EN, so this LDO is the PA on/off switch."],
+    ["C11, C12, C13, C14","10 µF / 100 nF / 4.7 µF / 10 µF","","","U5 input, SET and output capacitors."],
+    ["R7","49.9k 0.1 %","ERA-2AEB4992X","0402","U5 SET resistor → 5.0 V."],
+    ["R8, R9","143k / 10k","","0402","U5 power-good threshold."],
+    ["D2 + R6","Green LED + 1k","150060GS75000","0603","PWR indicator (3.3 V present)."],
+    ["D3 + R10","Red LED + 1k","150060RS75000","0603","TX ON indicator: lit when the PA supply is on."]]},
+  {t:"Stack connectors", n:"", p:[
+    ["J8","2×13 socket, 8.51 mm, long tail","SSQ-113-03-G-D","THT","E1. Uses pin 5 (DIO1_P = PA_EN), pin 6 (DIO1_N = LMX CE) and pin 8 (DIO2_N = TX_POL). Pin 10 (CAL_EN) passes up to the RX board. Trim tails after soldering."],
+    ["J9","2×13 socket, 8.51 mm, long tail","SSQ-113-03-G-D","THT","E2. Uses pins 3–6 (MOSI, MISO, SCK, CS). Trim tails after soldering."]]}
+  ]},
+
+{ id:"rx", name:"Dual RX board", meta:"RX_board · rev 0.1 · top of the stack",
+  sum:"Two identical receive channels (H and V) and the LO generation. The LO from the TX board (frequency f) is shifted to f + 5 MHz by a TRF370417 IQ modulator driven by the two Red Pitaya DACs; it is amplified, split and fed to both ADL5380 demodulators. Each channel mixes its RF input down to a 5 MHz IF; a passive 90° network combines I and Q into one image-rejected IF signal, which the Red Pitaya samples on IN1 (H) and IN2 (V). An optional loopback injects the TX sample into both channels for drift and H/V balance checks.",
+  chains:[["LO","J4 LO IN (f)","U9 TRF370417 (DAC I/Q = 5 MHz)","U10 PSA4-5043+ LO amp","3 dB pad","PS1 GP2S1+ splitter","T1 / T2 baluns","U13 / U16 ADL5380 LO"],
+          ["RX-H (RX-V same)","J6 RX-H","FL1 high-pass 440 MHz","FL2 low-pass 2.5 GHz","cal tap","U12 PSA4-5043+ LNA","T3 balun","U13 ADL5380","90° network","U14 AD8130","LC low-pass 15 MHz","J10 IF-H → RP IN1"],
+          ["Cal (optional)","J5 CAL IN","U11 PE42520 (CAL_EN)","PS2 GP2S1+","1k taps at both LNA inputs"],
+          ["Power","J7 12 V (J1 bench)","F1 + D1","U1 buck 5.65 V","U2 / U3 / U4 LDO 5 V (LO / RX-H / RX-V)","U5 + U6 −4.5 V"]],
+  blocks:[
+  {t:"DAC drivers (Red Pitaya OUT1 / OUT2 → TRF370417)", n:"The Red Pitaya DACs make cos and sin at 5 MHz. Each THS4521 turns one single-ended DAC output into the differential, 1.7 V common-mode drive of the TRF370417, DC coupled so the software can also trim the carrier leak. Gain 604/1k. The Q pair is crossed at the TRF370417 for the layout: the software uses −sin (same setting as the sideband choice).", p:[
+    ["J2, J3","SMA jack, edge mount","SMA-J-P-H-ST-EM1","edge","DAC I (Red Pitaya OUT1, cos) and DAC Q (OUT2, sin)."],
+    ["R14, R23","49.9 Ω","ERJ-2RKF49R9X","0402","50 Ω termination of the Red Pitaya outputs (specified into 50 Ω)."],
+    ["U7, U8","Fully differential amplifier 145 MHz","THS4521IDGK","VSSOP-8","I and Q drivers: single-ended → differential, level shift to 1.7 V.",1],
+    ["R15, R16, R24, R25","1k","","0402","Input resistors (RG)."],
+    ["R17, R18, R26, R27","604 Ω","","0402","Feedback resistors (RF), gain 0.604."],
+    ["R20, R19, R29, R28","1.87k / 1k","","0402","VOCM dividers from +5V_LO: 1.69 V output common mode."],
+    ["C25, C29","1 µF","","0603","VOCM filter capacitors."],
+    ["C26, C30","100 nF","","0402","Supply decoupling."],
+    ["R21, R22, R30, R31","49.9 Ω","","0402","Output resistors of the 21 MHz RC low-pass (removes DAC images at 120/130 MHz)."],
+    ["C27, C28, C31, C32","150 pF","","0402","RC low-pass capacitors at the TRF370417 baseband pins."]]},
+  {t:"IQ modulator (LO = f + 5 MHz)", n:"Single-sideband modulator. The DAC amplitude per frequency step (levelling table) sets the LO level, so the ADL5380s get ≈ 0 dBm over the whole band.", p:[
+    ["J4","SMA jack, edge mount","SMA-J-P-H-ST-EM1","edge","LO IN, coax from TX J2 “LO OUT” (frequency f)."],
+    ["R32","0 Ω","","0402","LO input π pad series arm (3 dB: 17.8 Ω)."],
+    ["R33, R34","292 Ω","","0402","LO input π pad shunts, fit if the LO is too strong.","","dnp"],
+    ["C36","100 pF","","0402","DC block into LOP."],
+    ["C37 + R35","100 pF + 49.9 Ω","","0402","Terminates the unused LON input in 50 Ω."],
+    ["U9","IQ modulator 50 MHz–6 GHz","TRF370417","VQFN-24 4×4","Makes the LO for both channels at f + 5 MHz. The 5 MHz phase comes from the DACs, i.e. from the same clock that samples the ADCs.",1],
+    ["C33, C34, C35","10 pF / 1 nF / 4.7 µF","","0402/0603","Supply decoupling at the VCC pins."]]},
+  {t:"LO amplifier and split", n:"The two LO lines from PS1 to the baluns are mirror images, so both demodulators get the same LO level and phase.", p:[
+    ["C38, C39","100 pF","","0402","DC blocks around the optional pad."],
+    ["R36","0 Ω","","0402","Pad series arm (fit a pad if the LO amp needs backing off)."],
+    ["R37, R38","—","","0402","Pad shunts.","","dnp"],
+    ["U10","Amplifier MMIC 0.05–4 GHz","PSA4-5043+","SOT-343","LO amplifier, ≈ +12 dBm out. Same part as the LNAs."],
+    ["L2","33 nH","0402HP-33NXJLU","0402","Bias choke, RF side."],
+    ["L3","150 nH air core","1812SMS-R15JLC","1812","Bias choke, supply side."],
+    ["R39","0 Ω","","0402","Bias link to +5V_LO."],
+    ["C41, C42","100 pF / 100 nF","","0402","Bias supply decoupling."],
+    ["C40","100 pF","","0402","DC block at the amplifier output."],
+    ["R40","17.8 Ω","","0402","3 dB pad series arm."],
+    ["R41, R42","294 Ω","","0402","3 dB pad shunts."],
+    ["PS1","2-way 0° splitter 500–2500 MHz","GP2S1+","DQ1225 3×3","Splits the LO to RX-H and RX-V (0.02 dB / 0.9° unbalance typ)."],
+    ["C43, C46","100 pF","","0402","DC blocks into the LO baluns."],
+    ["T1, T2","Balun 1:1","TCM1-63AX+","Mini-Circuits","Single-ended LO → differential ADL5380 LO input (H, V)."],
+    ["C44, C45, C47, C48","100 pF","","0402","DC blocks into the ADL5380 LO pins (P/N crossed for the layout: +180°, same on H and V)."]]},
+  {t:"RX-H front end (RX-V: J11, C71, FL3, FL4, R60, R61, C72, U15, L7, L8, R62, C74, C75, C73, R63–R65, T4, C76, C77)", n:"", p:[
+    ["J6","SMA jack, edge mount","SMA-J-P-H-ST-EM1","edge","RX-H, from the horizontal receive antenna."],
+    ["C50","100 pF","","0402","DC block at the input."],
+    ["FL1","High-pass filter 440 MHz","HFCN-440+","FV1206","Removes everything below the band (broadcast, mobile)."],
+    ["FL2","Low-pass filter 2500 MHz","LFCN-2500+","FV1206","Removes everything above the band."],
+    ["R45","1k","","0402","Cal injection tap (≈ −32 dB) right at the LNA input; adds only ≈ 0.2 dB noise figure."],
+    ["R46","49.9 Ω","","0402","Terminates the cal line next to the tap."],
+    ["C51","100 pF","","0402","DC block into the LNA."],
+    ["U12","Low-noise amplifier 0.05–4 GHz","PSA4-5043+","SOT-343","RX-H LNA, ≈ 18 dB gain, low noise figure.",1],
+    ["L4, L5","33 nH / 150 nH","0402HP-33NXJLU / 1812SMS-R15JLC","0402/1812","LNA bias chokes."],
+    ["R47","0 Ω","","0402","Bias link to +5V_RXH."],
+    ["C53, C54","100 pF / 100 nF","","0402","Bias supply decoupling."],
+    ["C52","100 pF","","0402","DC block at the LNA output."],
+    ["R48","0 Ω","","0402","π pad series arm (fit a pad if the direct antenna coupling is very strong)."],
+    ["R49, R50","—","","0402","π pad shunts.","","dnp"],
+    ["T3","Balun 1:1","TCM1-63AX+","Mini-Circuits","Single-ended RF → differential ADL5380 RF input."],
+    ["C55, C56","100 pF","","0402","DC blocks into the ADL5380 RF pins."]]},
+  {t:"RX-H demodulator and IF (RX-V: U16, R66, C78–C83, C84–C87, R67–R74, U17, C88–C91, L9, J12)", n:"The 90° network: I goes through R (976 Ω + the ADL5380's 25 Ω), Q through C (33 pF); at 5 MHz both have equal weight and are 90° apart, so the wanted signal adds and the image-band noise cancels (Hartley receiver).", p:[
+    ["U13","IQ demodulator 400 MHz–6 GHz","ADL5380ACPZ","LFCSP-24 4×4","Mixes RX-H with the LO (f + 5 MHz) down to I and Q at 5 MHz.",1],
+    ["R51","1.5k","","0402","ADJ resistor to the supply: sets the output common mode ≈ 2.5 V."],
+    ["C57–C62","100 pF / 100 nF","","0402","Decoupling at the three supply pins."],
+    ["C63, C65","100 nF","","0402","Block the ADL5380 output DC in the I branch."],
+    ["R52, R53","976 Ω","","0402","90° network: I branch resistors."],
+    ["C64, C66","33 pF C0G","","0402","90° network: Q branch capacitors (1/(2π · 5 MHz · 1 kΩ) = 31.8 pF)."],
+    ["R54, R55","1k","","0402","Summing-node bias to GND; with the AD8130 gain they set the IF level."],
+    ["U14","Differential receiver amplifier","AD8130ARZ","SOIC-8","Combines the two summing nodes into one single-ended IF signal.",1],
+    ["R56, R57","3k / 1k","","0402","Gain = 1 + 3k/1k = 4 (set at bring-up with the real antennas)."],
+    ["C67, C68","100 nF","","0402","+5 V and −4.5 V decoupling."],
+    ["R58","200 Ω","","0402","Source termination of the 15 MHz low-pass."],
+    ["C69, L6, C70","56 pF / 3.9 µH / 47 pF","0805LS-392 (L6)","0402/0805","3rd-order Butterworth low-pass 15 MHz: stops anything that would alias onto 5 MHz in the 125 MS/s ADC."],
+    ["R59","200 Ω","","0402","Load termination of the low-pass."],
+    ["J10","SMA jack, edge mount","SMA-J-P-H-ST-EM1","edge","IF-H → Red Pitaya IN1 (LV range, keep the coax short)."]]},
+  {t:"Loopback calibration (optional)", n:"Leave J5 open and CAL_EN low if you do not use it: the RX inputs see exactly the same as with cal fitted.", p:[
+    ["J5","SMA jack, edge mount","SMA-J-P-H-ST-EM1","edge","CAL IN, coax from TX J4 “CAL OUT”."],
+    ["U11","SPDT switch, absorptive","PE42520C-Z","QFN-16 3×3","Cal on/off. CTRL low = off (input terminated), high = on (to the splitter)."],
+    ["R43","49.9 Ω","","0402","Termination of the cal-off port."],
+    ["C49","100 nF","","0402","Switch supply decoupling."],
+    ["R75","1k","","0402","Series resistor on CAL_EN from RP E1 pin 10 (DIO3_N)."],
+    ["R76","100k","","0402","Pull-down on CAL_EN: cal off by default."],
+    ["PS2","2-way 0° splitter","GP2S1+","DQ1225 3×3","Splits the cal signal to both channels (20 dB isolation keeps H and V apart)."],
+    ["R45/R46, R60/R61","1k / 49.9 Ω","","0402","Taps and terminations at the LNA inputs (listed with the front ends)."]]},
+  {t:"Power", n:"Three separate 5 V rails keep the LO section and the two channels isolated from each other. LT3045 output = 100 µA × 49.9k = 4.99 V.", p:[
+    ["J7","1×4 socket, 8.51 mm","SSQ-104-01-G-S","THT","12 V from the stack."],
+    ["J1","DC jack","PJ-002AH","THT","Bench-only 12 V input (in the stack use J7: the jack would bypass the power board's protection)."],
+    ["F1","PTC 1.1 A hold, ≥ 16 V","","1206","Board fuse (the RX board draws ≈ 0.5 A at 12 V)."],
+    ["D1","Schottky 2 A 40 V","SS24-E3/52T","SMA","Reverse-polarity protection."],
+    ["C1, C2","10 µF 25 V / 220 nF","","1210/0402","Buck input capacitors."],
+    ["U1","Buck converter 3 A","LMR33630BDDAR","HSOP-8","12 V → 5.65 V pre-regulator for the three LDOs."],
+    ["L1","3.3 µH","XAL6030-332MEC","6×6 mm","Buck inductor."],
+    ["C3, C4","1 µF / 100 nF","","0603/0402","VCC decoupling and bootstrap capacitor."],
+    ["R1, R2","100k / 21.5k","","0402","Feedback divider, sets 5.65 V."],
+    ["C5, C6","22 µF 16 V","GRM32ER71C226KEA8L","1210","Buck output capacitors."],
+    ["FB1, FB2, FB3","Ferrite bead","BLM18PG221SN1D","0603","Filter the buck ripple before each LDO."],
+    ["U2","Ultra-low-noise LDO","LT3045EMSE#PBF","MSOP-12","+5V_LO: TRF370417, LO amp, DAC drivers, cal switch (≈ 0.3 A).",1],
+    ["U3","Ultra-low-noise LDO","LT3045EMSE#PBF","MSOP-12","+5V_RXH: RX-H ADL5380, LNA, AD8130 and the −4.5 V input."],
+    ["U4","Ultra-low-noise LDO","LT3045EMSE#PBF","MSOP-12","+5V_RXV: RX-V ADL5380, LNA, AD8130."],
+    ["C7–C18","10 µF / 100 nF / 4.7 µF / 10 µF","","0805/0402/0603","LDO input, SET (noise filtering) and output capacitors, four per LDO."],
+    ["R3, R6, R9","49.9k 0.1 %","ERA-2AEB4992X","0402","LDO SET resistors → 4.99 V."],
+    ["R4/R5, R7/R8, R10/R11","143k / 10k","","0402","LDO power-good thresholds (PGFB)."],
+    ["FB4","Ferrite bead","BLM18PG221SN1D","0603","Feeds the charge pump from +5V_RXH."],
+    ["U5","Charge pump −5 V","TPS60403DBV","SOT-23-5","Makes ≈ −5 V for the negative LDO."],
+    ["C19, C20, C21","1 µF / 1 µF / 2.2 µF","","0603","Charge pump input, flying and output capacitors."],
+    ["U6","Negative ultra-low-noise LDO","TPS7A3301RGW","VQFN-20 5×5","−4.47 V for the two AD8130s; removes the charge-pump ripple, which would not be coherent with the IF and could not be calibrated out."],
+    ["R12, R13","28.0k / 10.0k","","0402","U6 feedback: −1.176 V × (1 + 28k/10k) = −4.47 V."],
+    ["C22, C23, C24","10 nF / 10 nF / 10 µF","","0402/0805","Noise-reduction, feed-forward and output capacitors."],
+    ["D2 + R44","Green LED + 1k","150060GS75000","0603","+5V_LO present."]]},
+  {t:"Stack connectors", n:"", p:[
+    ["J8","2×13 socket, 8.51 mm","SSQ-113-01-F-D","THT","E1. Uses pin 10 (DIO3_N = CAL_EN) and GND."],
+    ["J9","2×13 socket, 8.51 mm","SSQ-113-01-F-D","THT","E2. GND only."]]}
+  ]}
+
+];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const col = {rx:"var(--rx)", tx:"var(--tx)", pw:"var(--pw)"};
+let board = "all", q = "";
+
+function render(){
+  const out = document.getElementById("out");
+  const needle = q.trim().toLowerCase();
+  let html = "", hits = 0;
+  for (const b of B){
+    if (board !== "all" && board !== b.id) continue;
+    let bh = "";
+    for (const k of b.blocks){
+      const rows = k.p.filter(r => !needle || r.join(" ").toLowerCase().includes(needle) || k.t.toLowerCase().includes(needle));
+      if (!rows.length) continue;
+      hits += rows.length;
+      bh += `<section class="block"><h3>${esc(k.t)}</h3>${k.n ? `<p class="note">${esc(k.n)}</p>` : ""}
+        <div class="tbl"><table><thead><tr><th>Ref</th><th>Part</th><th>Package</th><th>What it does</th></tr></thead><tbody>
+        ${rows.map(([ref,val,mpn,pkg,role,key,dnp]) => `<tr class="${dnp ? "dnp" : ""}">
+          <td class="ref">${esc(ref)}</td>
+          <td class="part"><span class="v">${esc(val)}</span>${key ? '<span class="tag key">key</span>' : ""}${dnp ? '<span class="tag dnp">DNP</span>' : ""}${mpn ? `<span class="m">${esc(mpn)}</span>` : ""}</td>
+          <td class="pkg">${esc(pkg)}</td>
+          <td class="role">${esc(role)}</td></tr>`).join("")}
+        </tbody></table></div></section>`;
+    }
+    if (!bh) continue;
+    const chains = needle ? "" : b.chains.map(([lab, ...st]) =>
+      `<div class="chain-label">${esc(lab)}</div><div class="chain">${st.map(s => `<b>${esc(s)}</b>`).join("<em>→</em>")}</div>`).join("");
+    html += `<article class="board" id="${b.id}" style="--bc:${col[b.id]}">
+      <div class="board-head"><h2>${esc(b.name)}</h2><span class="meta">${esc(b.meta)}</span></div>
+      ${needle ? "" : `<p class="sum">${esc(b.sum)}</p>`}${chains}${bh}</article>`;
+  }
+  out.innerHTML = hits ? html : `<p class="empty">No part matches “${esc(q)}”. Try a reference (C35), a part number (LT3045) or a word (decoupling, fuse).</p>`;
+}
+
+document.querySelectorAll(".tabs button").forEach(btn => btn.addEventListener("click", () => {
+  board = btn.dataset.b;
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-pressed", x === btn));
+  try { localStorage.setItem("board", board); } catch(e){}
+  render();
+}));
+document.getElementById("q").addEventListener("input", e => { q = e.target.value; render(); });
+try { const s = localStorage.getItem("board"); if (s) document.querySelector(`.tabs button[data-b="${s}"]`)?.click(); } catch(e){}
+render();
+</script>
+
+</html>

@@ -15,7 +15,12 @@ Red Pitaya STEMlab 125-14. Successor of the single-polarization radar
 
 - `ARCHITECTURE.md` – decisions, block diagram, how it works (phase coherence with one synth).
 - `DETAILED_DESIGN.md` – parts, levels, power budget, design review, schematic and layout notes for both boards.
-- `CLAUDE.md` – current status and next steps.
+- `HANDOFF_NEXT.md` – current state, next steps, system facts, software notes.
+- `PROGRESS.md` – short design log.
+- `docs/component_guide.html` – what every part on every board does.
+- `docs/datasheets.md` – datasheets used (PDFs not in the repository).
+- `docs/fit_check_1to1.pdf` – 1:1 print to check the boards on a real Red Pitaya.
+- `docs/img/` – renders; `STACK_assembly/` – 3D view of the whole stack.
 
 ## Status (2026-11-30)
 
@@ -25,7 +30,10 @@ Red Pitaya STEMlab 125-14. Successor of the single-polarization radar
 | Dual RX (`RX_board/`) | ERC 0 (generated) | DRC 0, parity clean |
 | Power (`POWER_board/`) | from base project | from base project |
 
-Not yet reviewed in KiCad; no fab files yet. Renders: `TX_board/tx_top.png`, `RX_board/rx_top.png`.
+Fab files (gerber zip for JLC, CPL, assembly PDFs, KiCad BOM) in each `*_board/fab/`. Not yet reviewed in
+KiCad and not ordered; Farnell BOMs for TX / RX still to do.
+
+![Dual RX board](docs/img/rx_iso.png)
 
 ## Tools
 

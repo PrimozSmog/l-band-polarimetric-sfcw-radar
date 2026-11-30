@@ -10,7 +10,7 @@ import pcbnew
 
 mm = pcbnew.FromMM
 LABELS = [("DAC I", 107.6, 110.2), ("LO IN", 106.8, 122.9), ("DAC Q", 106.8, 132.5), ("12V BENCH", 108.0, 140.4),
-          ("RX-H", 189.2, 116.2), ("CAL IN", 188.6, 124.8), ("RX-V", 186.8, 140.4),
+          ("RX-H", 189.2, 116.2), ("CAL IN", 186.8, 103.6), ("RX-V", 186.8, 140.4),
           ("IF-H", 173.2, 103.4), ("IF-V", 167.4, 158.2)]
 
 
@@ -28,7 +28,7 @@ def main(pcb, drc_json):
         b.FindFootprintByReference(ref).Reference().SetVisible(False)
     old = [d for d in b.GetDrawings() if d.GetClass() == "PCB_TEXT" and d.GetLayer() == pcbnew.F_SilkS]
     dead = dangling(b, drc_json)
-    for txt, x, y in LABELS + [("L-BAND DUAL RX  rev 0.1", 181.5, 107.6)]:
+    for txt, x, y in LABELS + [("L-BAND DUAL RX  rev 0.1", 181.0, 113.0)]:
         t = pcbnew.PCB_TEXT(b)
         t.SetText(txt)
         t.SetLayer(pcbnew.F_SilkS)
