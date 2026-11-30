@@ -29,7 +29,7 @@ DEFAULT_W = 0.2
 POWER_W = {"/+12V_IN": 0.6, "/VIN12": 0.6, "Net-(D1-A)": 0.6, "/BUCK_OUT": 0.6, "Net-(U1-SW)": 0.8,
            "/VIN_LO": 0.5, "/VIN_RXH": 0.5, "/VIN_RXV": 0.5, "/+5V_LO": 0.4, "/+5V_RXH": 0.4, "/+5V_RXV": 0.4,
            "/-4V5": 0.3, "Net-(U5-OUT)": 0.3, "/VIN_CP": 0.3}
-SOFT_RF = {"/CAL_H": 0.3, "/CAL_V": 0.3, "Net-(J5-In)": 0.3, "Net-(U11-RF1)": 0.3, "Net-(PS2-S)": 0.3}
+SOFT_RF = {"/CAL_H": 0.3, "/CAL_V": 0.3, "Net-(J5-In)": 0.3, "Net-(U11-RF2)": 0.3, "Net-(PS2-S)": 0.3}
 FINE = {"U2", "U3", "U4", "U6", "U7", "U8", "U9", "U11", "U13", "U16", "PS1", "PS2"}
 EP_VIAS = {"U9": [(-0.6, -0.6), (0.6, -0.6), (-0.6, 0.6), (0.6, 0.6)], "U2": [(0, -0.75), (0, 0.75)],
            "U3": [(0, -0.75), (0, 0.75)], "U4": [(0, -0.75), (0, 0.75)], "PS1": [(0, 0)], "PS2": [(0, 0)]}
@@ -265,7 +265,13 @@ for d, rr in (("U13", "R51"), ("U16", "R66")):
     nadj = pad(d, "19")["net"]
     add_track(nadj, "F", [a, (a[0] + 0.56, a[1]), (bb[0], a[1] + bb[0] - a[0] - 0.56), bb], 0.2)
     RF_NETS.add(nadj)
-HAND_NETS = set(RF_NETS)
+# RX-H summing node N: short and straight (the maze router looped it past the E2 / SPI pins)
+nN = pad("U14", "8")["net"]
+pN, r53, c66, r55 = P("U14", "8"), P("R53", "2"), P("C66", "2"), P("R55", "1")
+add_track(nN, "F", [(r55[0], r55[1]), (r55[0], pN[1]), pN], 0.2)
+add_track(nN, "F", [r53, (r53[0], pN[1])], 0.2)
+add_track(nN, "F", [c66, (c66[0], pN[1])], 0.2)
+HAND_NETS = set(RF_NETS) | {nN}
 RF_NETS -= {pad("U13", "19")["net"], pad("U16", "19")["net"]}
 RF_NETS |= set(SOFT_RF)
 
@@ -596,5 +602,6 @@ for t in [t for t in TRACKS if t["net"] in RF_NETS and t["w"] >= NECK - 1e-6]:
                 vf[i0:i1, j0:j1] &= ~m
 print("stitching vias:", n_st)
 print("FAILED:", failed)
-json.dump(dict(tracks=TRACKS, vias=VIAS, failed=failed), open(sys.argv[2], "w"), indent=0)
+RF_LIST = sorted((RF_NETS | HAND_NETS) - {"GND", nN})
+json.dump(dict(tracks=TRACKS, vias=VIAS, failed=failed, rf_nets=RF_LIST), open(sys.argv[2], "w"), indent=0)
 print(len(TRACKS), "tracks", len(VIAS), "vias")

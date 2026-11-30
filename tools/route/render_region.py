@@ -35,6 +35,25 @@ def dump(pcb, out):
     for t in b.GetTracks():
         if t.Type() == pcbnew.PCB_VIA_T:
             vias.append(dict(x=mm(t.GetPosition().x), y=mm(t.GetPosition().y), d=mm(t.GetWidth(pcbnew.F_Cu))))
+        elif t.Type() == pcbnew.PCB_ARC_T:         # arcs as short chords through start / mid / end
+            import math
+            a, m, e = t.GetStart(), t.GetMid(), t.GetEnd()
+            pts = [(mm(a.x), mm(a.y)), (mm(m.x), mm(m.y)), (mm(e.x), mm(e.y))]
+            (ax, ay), (bx, by), (cx, cy) = pts
+            dd = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by))
+            if abs(dd) < 1e-9:
+                seq = pts
+            else:
+                ux = ((ax*ax+ay*ay)*(by-cy)+(bx*bx+by*by)*(cy-ay)+(cx*cx+cy*cy)*(ay-by))/dd
+                uy = ((ax*ax+ay*ay)*(cx-bx)+(bx*bx+by*by)*(ax-cx)+(cx*cx+cy*cy)*(bx-ax))/dd
+                r = math.hypot(ax-ux, ay-uy)
+                a0, a1, am = (math.atan2(q[1]-uy, q[0]-ux) for q in (pts[0], pts[2], pts[1]))
+                span = (a1 - a0) % (2 * math.pi)
+                if (am - a0) % (2 * math.pi) > span:
+                    span -= 2 * math.pi
+                seq = [(ux + r * math.cos(a0 + span * k / 12), uy + r * math.sin(a0 + span * k / 12)) for k in range(13)]
+            for (x1, y1), (x2, y2) in zip(seq, seq[1:]):
+                tracks.append(dict(l=t.GetLayerName(), x1=x1, y1=y1, x2=x2, y2=y2, w=mm(t.GetWidth())))
         else:
             tracks.append(dict(l=t.GetLayerName(), x1=mm(t.GetStart().x), y1=mm(t.GetStart().y),
                                x2=mm(t.GetEnd().x), y2=mm(t.GetEnd().y), w=mm(t.GetWidth())))

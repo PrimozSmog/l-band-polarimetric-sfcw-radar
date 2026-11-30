@@ -138,7 +138,7 @@ const B = [
 
 { id:"tx", name:"TX board", meta:"TX_board · rev 0.1 · middle of the stack",
   sum:"The signal source for both polarizations. One LMX2594 synthesizer locked to a 50 MHz TCXO makes 0.5–2.5 GHz. Output A goes through the PA, a low-pass filter and a 20 dB coupler to the PE42520 switch, which sends it to the TX-H or the TX-V antenna. The coupler's sample leaves on CAL OUT for the optional loopback calibration. Output B is the LO, sent by coax to the RX board, where the IQ modulator shifts it by 5 MHz.",
-  chains:[["TX path","Y1 50 MHz TCXO","U1 LMX2594 OUTA","T1 balun","π pad","U2 PHA-1H+ PA","FL1 low-pass 2.5 GHz","DC1 20 dB coupler","U6 PE42520","J1 TX-H / J3 TX-V"],
+  chains:[["TX path","Y1 50 MHz TCXO","U1 LMX2594 OUTA","T1 balun","π pad","U2 PHA-1H+ PA","FL1 low-pass 2.5 GHz","DC1 20 dB coupler","U6 PE42520","J3 TX-H / J1 TX-V"],
           ["Loopback","DC1 coupled port","6 dB π pad","J4 CAL OUT → RX J5 CAL IN"],
           ["LO path","U1 LMX2594 OUTB","T2 balun","π pad","J2 LO OUT → RX J4 LO IN"],
           ["Power","J7 12 V","F1 + D1","U3 buck 5.65 V","U4 LDO 3.3 V (synth)  ·  U5 LDO 5.0 V (PA, switched)"]],
@@ -198,8 +198,8 @@ const B = [
     ["R35","49.9 Ω","ERJ-2RKF49R9X","0402","Termination of the coupler's isolated port."],
     ["U6","SPDT switch, absorptive, 9 kHz–13 GHz, 36 dBm","PE42520C-Z","QFN-16 3×3","TX-H / TX-V switch. The port that is off stays terminated in 50 Ω, so the idle antenna always sees the same load.",1],
     ["C50","100 nF","","0402","U6 supply decoupling."],
-    ["J1","SMA jack, edge mount","SMA-J-P-H-ST-EM1","edge","TX-H, to the horizontal transmit antenna (default, TX_POL low)."],
-    ["J3","SMA jack, edge mount","SMA-J-P-H-ST-EM1","edge","TX-V, to the vertical transmit antenna (TX_POL high)."]]},
+    ["J3","SMA jack, edge mount","SMA-J-P-H-ST-EM1","edge","TX-H, to the horizontal transmit antenna (switch RF2: TX_POL low = default)."],
+    ["J1","SMA jack, edge mount","SMA-J-P-H-ST-EM1","edge","TX-V, to the vertical transmit antenna (switch RF1: TX_POL high)."]]},
   {t:"Loopback sample (CAL OUT)", n:"Always on, about −4.5 dBm. The on/off switch is on the RX board. If you do not use calibration, put a 50 Ω terminator on J4.", p:[
     ["R38","37.4 Ω","","0402","Series arm of the 6 dB π pad on the coupled port."],
     ["R37, R39","150 Ω","","0402","Shunt arms of the 6 dB pad (10 dB: 71.2/96.3 Ω, 3 dB: 17.6/292 Ω)."],
@@ -315,8 +315,8 @@ const B = [
     ["J10","SMA jack, edge mount","SMA-J-P-H-ST-EM1","edge","IF-H → Red Pitaya IN1 (LV range, keep the coax short)."]]},
   {t:"Loopback calibration (optional)", n:"Leave J5 open and CAL_EN low if you do not use it: the RX inputs see exactly the same as with cal fitted.", p:[
     ["J5","SMA jack, edge mount","SMA-J-P-H-ST-EM1","edge","CAL IN, coax from TX J4 “CAL OUT”."],
-    ["U11","SPDT switch, absorptive","PE42520C-Z","QFN-16 3×3","Cal on/off. CTRL low = off (input terminated), high = on (to the splitter)."],
-    ["R43","49.9 Ω","","0402","Termination of the cal-off port."],
+    ["U11","SPDT switch, absorptive","PE42520C-Z","QFN-16 3×3","Cal on/off. CAL_EN low = off (RF2, input terminated), high = on (RF1, to the splitter)."],
+    ["R43","49.9 Ω","","0402","Termination of the cal-off port (RF2)."],
     ["C49","100 nF","","0402","Switch supply decoupling."],
     ["R75","1k","","0402","Series resistor on CAL_EN from RP E1 pin 10 (DIO3_N)."],
     ["R76","100k","","0402","Pull-down on CAL_EN: cal off by default."],

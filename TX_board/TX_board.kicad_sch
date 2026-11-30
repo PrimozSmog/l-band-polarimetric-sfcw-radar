@@ -5520,7 +5520,7 @@
 					)
 				)
 			)
-			(property "Description" "SPDT absorptive RF switch 9 kHz-13 GHz, 36 dBm CW, 20 dBm hot switch, LS=0: CTRL=0 RF1 on, CTRL=1 RF2 on, QFN-16 3x3"
+			(property "Description" "SPDT absorptive RF switch 9 kHz-13 GHz, 36 dBm CW, 20 dBm hot switch, LS=0: CTRL=0 RF2 on, CTRL=1 RF1 on, QFN-16 3x3"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -26972,7 +26972,7 @@
 				)
 			)
 		)
-		(property "Value" "TX_H"
+		(property "Value" "TX_V"
 			(at 376.301 187.96 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27004,7 +27004,7 @@
 				)
 			)
 		)
-		(property "Description" "TX-H antenna (RF1: CTRL low = default)"
+		(property "Description" "TX-V antenna (RF1: TX_POL high)"
 			(at 373.38 187.96 0)
 			(hide yes)
 			(show_name no)
@@ -27051,7 +27051,7 @@
 				)
 			)
 		)
-		(property "Value" "TX_V"
+		(property "Value" "TX_H"
 			(at 376.301 203.2 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -27083,7 +27083,7 @@
 				)
 			)
 		)
-		(property "Description" "TX-V antenna (RF2: CTRL high)"
+		(property "Description" "TX-H antenna (RF2: TX_POL low = default; PE42520 LS = 0 truth table)"
 			(at 373.38 203.2 0)
 			(hide yes)
 			(show_name no)

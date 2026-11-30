@@ -459,7 +459,10 @@ New checks, all OK:
 - **TX_POL = Red Pitaya E1 pin 8 (DIO2_N), CAL_EN = E1 pin 10 (DIO3_N)**, 1k series + 100k pull-down each
   (defaults: TX-H, cal off). Both on the right column of E1, next to the PA_EN / LMX CE lines.
 - PE42520 LS = GND, VSS_EXT = GND (internal negative generator, 25 kHz switching limit, see R7).
-  Cal switch: RF1 = 49.9R (cal off, CTRL low), RF2 = pad -> CAL OUT (CAL_EN high).
+  Cal switch (now on RX, section 7/8): RF2 = 49.9R (cal off, CAL_EN low), RF1 = splitter (CAL_EN high).
+  **Correction 2026-11-30 (recheck):** PE42520 Table 4 with LS = 0: CTRL low -> RFC-RF2, CTRL high -> RFC-RF1
+  (the first schematics assumed the opposite). RX: RF1/RF2 nets swapped at U11 so CAL_EN low = cal off. TX: J3
+  (RF2, TX_POL low = default) relabelled TX-H, J1 (RF1) TX-V; copper unchanged.
 - AD8130 gain set to 4 (3k / 1k) as a start; Rb = 1k at each summing node. Both to be set at bring-up.
 - RX board 5 V indicator LED on +5V_LO; ferrite values hidden on the sheet (BLM18PG221SN1).
 - Stack sockets keep the same refs on all boards: J7 = 12 V, J8 = E1, J9 = E2 (RX generator reserves them).
@@ -483,16 +486,18 @@ is checked against the intent with `python tools/gen_rxp_schematic.py --check`. 
   switch in the TX RF corner without crossing RF lines. TX: coupler CPL -> 6 dB pad -> CAL OUT, always on
   (~ -4.5 dBm). Levels at the LNAs unchanged (~ -41 dBm with cal on, 45 dB isolation off).
 - Base TX layout kept (LMX2594, loop filter, power, headers). Reworked: bottom-left corner + PA LDO cluster.
-- SMAs all on the left edge: J2 LO OUT y 110, J4 CAL OUT y 126.5, J3 TX-V y 137, J1 TX-H y 152
+- SMAs all on the left edge: J2 LO OUT y 110, J4 CAL OUT y 126.5, J3 TX-H y 137, J1 TX-V y 152 (labels swapped
+  in the recheck, see section 6)
   (the E1 header J8 occupies the whole bottom edge x 116-147).
 - RF chain goes down in one column (x 112.54): PA (U2) -> C49 -> FL1 (LFCN-2500+) -> DC1 (coupler, mainline
-  right column) -> U6 (PE42520, RFC on top). TX-V: U6 RF2 -> F.Cu corridor beside the coupler -> J3.
-  TX-H: U6 RF1 -> via -> B.Cu (GCPW over In2 GND) -> via -> J1. The two TX paths differ (2 vias on TX-H);
+  right column) -> U6 (PE42520, RFC on top). TX-H: U6 RF2 -> F.Cu corridor beside the coupler -> J3.
+  TX-V: U6 RF1 -> via -> B.Cu (GCPW over In2 GND) -> via -> J1. The two TX paths differ (2 vias on TX-V);
   covered by the external-target calibration.
 - PA LDO cluster (U5 + parts, R28/R29, D3/R10) moved to x 146-160, y 136-150; +5V_PA routed to L5 (0.5 mm).
 - Rebuild sequence (all scripts, PCB editor closed): copy base TX PCB -> `tools/tx_pcb_update.py` (netlist)
   -> `tools/route/export_geom_tx.py` -> `tools/route/route_tx_pol.py` (system python, ~5 min) ->
-  `tools/route/apply_routes_tx.py` -> `tools/tx_pcb_finalize.py` (silk) -> `tools/tx_pcb_stubs.py`.
+  `tools/route/apply_routes_tx.py` -> `tools/tx_pcb_finalize.py` (silk) -> `tools/tx_pcb_stubs.py` ->
+  `tools/route/rf_fillet.py` (RF corners -> arcs; extra nets PA_OUT, LPF_IN, DC1-IN/OUT/CPL, J1/J3/J4-In, LO_RF).
 - Result: DRC 0 errors, 0 unconnected, parity clean; only the 3 intended lib_footprint_mismatch on the
   stacking sockets (J7/J8/J9, from the base project). Render: `TX_board/tx_top.png`.
 
@@ -553,6 +558,25 @@ is checked against the intent with `python tools/gen_rxp_schematic.py --check`. 
 - Net classes: the short QFN-pin links (TRF LO in, ADL5380 RF / LO in, PE42520 nets) are in Default (0.15 mm),
   the longer RF lines in RF_50 (0.25 mm).
 
+- **RF bends are tangent arcs** (`tools/route/rf_fillet.py`, radius up to 1.5 mm, smaller where the segments are
+  short): every corner of the RF tracks on RX and TX (2026-11-30, recheck). Corners at a via or a T-junction (shunt
+  pads) stay as they are.
+- **RX-H summing node N** is hand-routed straight (≈ 4 mm instead of the router's 9.8 mm loop past the E2 / SPI pins).
+
+### Recheck (2026-11-30)
+
+- Pin functions of every new part checked against its datasheet: TRF370417, THS4521, PE42520, GP2S1+,
+  RDC-20-252-5WX+, PSA4-5043+, TPS7A3301 (EN pin 13 tied to IN: allowed), ADL5380 (ENBL low = on, RADJ 1.5k to VS
+  for < 3 GHz), AD8130 (PD high = on, REF = GND).
+- **Found and fixed:** PE42520 truth table (LS = 0): CTRL low -> RF2, CTRL high -> RF1 (section 6 correction).
+  RX cal switch nets swapped (CAL_EN low = RF2 = 50 ohm = cal off); TX J3 = TX-H (RF2, TX_POL low), J1 = TX-V.
+- Measured RX lengths: RF path SMA -> ADL5380 H 29.03 mm, V 29.15 mm (0.12 mm, ≈ 0.7 deg at 2.5 GHz); LO path
+  PS1 -> ADL5380 18.04 mm on both; TRF370417 baseband pairs equal. All residues are constant and calibrated.
+- 90 deg network: 33 pF vs 31.8 pF ideal plus the ADL5380 25 ohm per pin -> 0.3 dB / 1.5 deg -> image rejection
+  ≈ 33 dB (enough: 20 dB already recovers 2.96 of the 3 dB).
+- Stack: outline, M3 holes, J7, E1, E2 identical on power, TX and RX; J7 1-2 +12 V, 3-4 GND everywhere; no E1/E2
+  pin driven by two boards (power E2-1; TX E1-5/6/8, E2-3..6; RX E1-10); RP 3.3 V and -3.4 V pins unused.
+
 ### Build (all scripts, PCB editor closed)
 
 Everything below in one script: `sh tools/rebuild_rx_pcb.sh` (~15 min).
@@ -560,7 +584,7 @@ Everything below in one script: `sh tools/rebuild_rx_pcb.sh` (~15 min).
 1. `sh tools/build_rx_board.sh` (setup -> netlist import -> round outline -> stack sockets -> placement)
 2. `export_geom_tx.py RX_board/RX_board.kicad_pcb geom.json` -> `python tools/route/route_rxp.py geom.json
    routes.json` (system python, ~10 min) -> `route/apply_routes_rxp.py routes.json RX_board/RX_board.kicad_pcb`
-   (GND zones on all four layers)
+   (GND zones on all four layers) -> `route/rf_fillet.py` (RF corners -> arcs)
 3. `kicad-cli pcb drc --format json -o drc.json` -> `tools/rxp_finalize.py RX_board/RX_board.kicad_pcb drc.json`
    (removes the tracks DRC reports as dangling, SMA labels, title) -> `tools/rx_stitch_vias.py` (edge fence +
    grid + gap fill GND vias) -> DRC again -> `tools/place_rx_silk.py` twice (moves colliding reference designators)

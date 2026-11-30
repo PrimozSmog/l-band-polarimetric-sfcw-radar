@@ -118,8 +118,8 @@ LT3045 LDOs; RX also a −4.5 V rail for the IF amplifiers).
   SMAs at least 12.5 mm apart (cable nut and wrench).
 - **Power:** 12 V (J7 stack or J1 bench jack) → LMR33630B 5.65 V → 3 × LT3045 (LO, RX-H, RX-V, ≈ 0.3 A each);
   TPS60403 + TPS7A3301 for −4.5 V.
-- 4-layer JLC04161H-7628 (both inner layers GND), 50 Ω GCPW (0.38 mm / 0.25 mm), ≈ 660 vias incl. GND
-  stitching. Placement, routing and finishing fully scripted (`tools/rebuild_rx_pcb.sh`).
+- 4-layer JLC04161H-7628 (both inner layers GND), 50 Ω GCPW (0.38 mm / 0.25 mm) with smooth arc bends and via
+  fences, ≈ 680 vias incl. GND stitching. Placement, routing and finishing fully scripted (`tools/rebuild_rx_pcb.sh`).
 - Manufacturing files in `RX_board/fab/` (Gerber zip, placement, assembly drawings, KiCad BOM).
 
 ![RX top](docs/img/rx_top.png)
@@ -129,8 +129,8 @@ LT3045 LDOs; RX also a −4.5 V rail for the IF amplifiers).
   doubler → 100 MHz phase detector; TI EVM loop filter (~150 kHz loop bandwidth).
 - 0.5–2.5 GHz: VCO 8–10 GHz with the channel divider (÷4…÷16) on both outputs (coherent TX and LO).
 - **TX path:** OUTA → balun → π attenuator footprint → **PHA-1H+** (≈ +22 dBm) → LFCN-2500+ →
-  **RDC-20-252-5WX+** 20 dB coupler → **PE42520** absorptive SPDT → TX-H / TX-V (the idle antenna stays
-  terminated in 50 Ω). The PA supply is an LT3045 enabled by a Red Pitaya GPIO, **off by default**.
+  **RDC-20-252-5WX+** 20 dB coupler → **PE42520** absorptive SPDT → TX-H (J3, default) / TX-V (J1) (the idle
+  antenna stays terminated in 50 Ω). The PA supply is an LT3045 enabled by a Red Pitaya GPIO, **off by default**.
 - **Loopback sample:** coupled port → 6 dB pad → CAL OUT (≈ −4.5 dBm, always on; terminate it if unused).
 - **LO path:** OUTB → balun → π attenuator footprint → LO OUT → RX board.
 - SPI from E2 with 33 Ω series damping; TX_POL from E1 pin 8.

@@ -39,6 +39,7 @@ Read ARCHITECTURE.md, then DETAILED_DESIGN.md (sections 1-8 hold every design de
 - **RX PCB done** (DRC 0, unconnected 0, parity clean). Floorplan, three layout pin swaps in the schematic
   (LO splitter ports, LO balun P/N, Q driver polarity -> software flips the sin sign), routing and the full
   scripted rebuild sequence: DETAILED_DESIGN.md section 8. Render `RX_board/rx_top.png`.
+- Recheck done (DETAILED_DESIGN.md section 8 "Recheck"): PE42520 logic fixed, RF bends are arcs.
 - RX SMAs re-spaced to >= 12.5 mm (cable nut + wrench), CAL IN on the top edge. One-shot rebuild:
   `sh tools/rebuild_rx_pcb.sh`; fab files: `sh tools/export_fab.sh RX|TX`.
 - GitHub: `PrimozSmog/l-band-polarimetric-sfcw-radar` (private), structured like the base repo (fab/, docs/,

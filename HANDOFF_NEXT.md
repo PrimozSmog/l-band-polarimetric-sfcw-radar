@@ -40,9 +40,11 @@ silk outlines touching nearby pads on RX (clipped by the fab).
 - RX: TRF370417 IQ modulator driven by the Red Pitaya DACs makes LO = f + 5 MHz; GP2S1+ splits it to two
   ADL5380s; per channel a passive 90° network (976 Ω / 33 pF) makes one image-rejected 5 MHz IF → AD8130 →
   15 MHz LC low-pass → Red Pitaya IN1 (H) / IN2 (V).
-- Loopback: TX CAL OUT (always on, ≈ −4.5 dBm) → coax → RX CAL IN → PE42520 (CAL_EN) → GP2S1+ → 1k taps at the
-  LNA inputs. Optional: leave CAL IN open, CAL_EN low, 50 Ω terminator on TX CAL OUT.
-- Red Pitaya pins: E1 pin 5 PA_EN, 6 LMX CE, 8 TX_POL (DIO2_N), 10 CAL_EN (DIO3_N); E2 3–6 SPI.
+- Loopback: TX CAL OUT (always on, ≈ −4.5 dBm) → coax → RX CAL IN → PE42520 (CAL_EN low = off = RF2 50 Ω, high =
+  on = RF1) → GP2S1+ → 1k taps at the LNA inputs. Optional: leave CAL IN open, CAL_EN low, terminator on TX CAL OUT.
+- PE42520 logic (LS = 0): CTRL low → RF2, high → RF1. TX: TX_POL low (default) = J3 TX-H, high = J1 TX-V.
+- Red Pitaya pins: E1 pin 5 PA_EN, 6 LMX CE, 8 TX_POL (DIO2_N, low = TX-H), 10 CAL_EN (DIO3_N, low = cal off); E2 3–6 SPI.
+- RF tracks: 50 Ω GCPW, all bends tangent arcs (`tools/route/rf_fillet.py`).
 - 12 V supply: stack ≈ 1.8 A at 12 V; 12 V / 3 A supply.
 - RX SMAs ≥ 12.5 mm apart (cable nut + wrench). RX left-edge SMAs sit ≈ 10 mm above the TX SMAs.
 
@@ -64,4 +66,4 @@ silk outlines touching nearby pads on RX (clipped by the fab).
 - TRF370417 footprint EP 2.5 mm vs datasheet 2.45 mm (check in the pre-order review).
 - RX-H and RX-V are translation copies; the Q (H) / I (V) outputs reach their 90° network on B.Cu; RX-V's Q pair
   has one B.Cu hop. Differences are constant and calibrated.
-- The TX-H path has two vias more than TX-V (TX board); external-target calibration covers it.
+- The TX-V path (J1) has two vias more than TX-H (J3) on the TX board; external-target calibration covers it.

@@ -65,7 +65,7 @@ def pe42520():
         p.append(pin("power_in" if i == 0 else "passive", n, "GND", 0, -10.16, 90, hide=(i != 0)))
     return symbol("PE42520", "U", "PE42520C-Z", "Package_DFN_QFN:QFN-16-1EP_3x3mm_P0.5mm_EP1.7x1.7mm_ThermalVias",
                   "https://www.psemi.com/pdf/datasheets/pe42520ds.pdf",
-                  "SPDT absorptive RF switch 9 kHz-13 GHz, 36 dBm CW, 20 dBm hot switch, LS=0: CTRL=0 RF1 on, CTRL=1 RF2 on, QFN-16 3x3",
+                  "SPDT absorptive RF switch 9 kHz-13 GHz, 36 dBm CW, 20 dBm hot switch, LS=0: CTRL=0 RF2 on, CTRL=1 RF1 on, QFN-16 3x3",
                   "RF switch SPDT SOI", "*QFN*16*1EP*3x3mm*",
                   g, p, ref_xy=(-7.62, 10.16), val_xy=(-7.62, -10.16))
 

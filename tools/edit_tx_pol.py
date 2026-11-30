@@ -72,10 +72,10 @@ add("Device:R", "R35", "49.9", 320.04, 204.47, 0, R0402,
 add("LBand_Radar:PE42520", "U6", "PE42520C-Z", 350.52, y0, 0,
     fields={"Description": "TX-H / TX-V switch, absorptive, 36 dBm CW, 20 dBm hot switch: blank OUTA while switching"})
 add("Device:C", "C50", "100n", 356.87, 177.8, 90, C0402)
-add("Connector:Conn_Coaxial", "J1", "TX_H", 373.38, 187.96, 0, SMA,
-    fields={"Description": "TX-H antenna (RF1: CTRL low = default)"})
-add("Connector:Conn_Coaxial", "J3", "TX_V", 373.38, 203.2, 0, SMA,
-    fields={"Description": "TX-V antenna (RF2: CTRL high)"})
+add("Connector:Conn_Coaxial", "J1", "TX_V", 373.38, 187.96, 0, SMA,
+    fields={"Description": "TX-V antenna (RF1: TX_POL high)"})
+add("Connector:Conn_Coaxial", "J3", "TX_H", 373.38, 203.2, 0, SMA,
+    fields={"Description": "TX-H antenna (RF2: TX_POL low = default; PE42520 LS = 0 truth table)"})
 add("Device:R", "R37", "150", 358.14, 232.41, 0, R0402,
     fields={"Description": "Cal pi pad shunt (6 dB: 150R; 10 dB: 96.3R; 3 dB: 292R)"})
 add("Device:R", "R38", "37.4", 363.22, 228.6, 90, R0402,

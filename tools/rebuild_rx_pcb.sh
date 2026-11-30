@@ -13,6 +13,8 @@ sh tools/build_rx_board.sh
 python tools/route/route_rxp.py "$T/geom.json" "$T/routes.json" > "$T/route.log"
 grep -v "^routed" "$T/route.log"
 "$KP" tools/route/apply_routes_rxp.py "$T/routes.json" $B
+python -c "import json,sys; open(sys.argv[2],'w').write(chr(10).join(json.load(open(sys.argv[1]))['rf_nets']))" "$T/routes.json" "$T/rf_nets.txt"
+"$KP" tools/route/rf_fillet.py $B "$T/rf_nets.txt"          # RF corners -> tangent arcs
 "$CLI" pcb drc --format json --severity-all --refill-zones -o "$T/drc0.json" $B > /dev/null
 "$KP" tools/rxp_finalize.py $B "$T/drc0.json"
 "$KP" tools/rx_stitch_vias.py $B $B

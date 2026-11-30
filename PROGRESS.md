@@ -22,6 +22,9 @@ Short design log. Current state and how to continue: `HANDOFF_NEXT.md`. Decision
   Q driver polarity). SMAs re-spaced to ≥ 12.5 mm after the user's cable check (CAL IN to the top edge).
   DRC 0, unconnected 0, parity clean.
 - Fab files (TX, RX), renders, 1:1 fit print, stack assembly, parts guide (2026-11-30).
+- Recheck (2026-11-30): pinouts vs datasheets, coherency, lengths, I/Q balance, stack compatibility. Fixed the
+  PE42520 control logic (RX cal off by default again; TX J3 = TX-H). RF bends on RX and TX turned into tangent
+  arcs; RX-H summing node shortened. Both boards DRC 0, parity clean.
 
 ## Decisions
 - Board split and stack as the base project; power board unchanged (12 V passes up J7; TX and RX make their

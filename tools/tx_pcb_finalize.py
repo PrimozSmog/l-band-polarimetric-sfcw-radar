@@ -46,7 +46,7 @@ for d in list(b.GetDrawings()):
         b.Remove(d)
     elif d.GetClass() == "PCB_TEXT" and d.GetText() == "+12V":
         d.SetPosition(pcbnew.VECTOR2I(mm(161.2), mm(136.4)))
-for txt, x, y in (("CAL", 106.0, 124.3), ("TX-V", 103.4, 141.6), ("TX-H", 103.4, 146.7)):
+for txt, x, y in (("CAL", 106.0, 124.3), ("TX-H", 103.4, 141.6), ("TX-V", 103.4, 146.7)):
     t = pcbnew.PCB_TEXT(b)
     t.SetText(txt)
     t.SetLayer(pcbnew.F_SilkS)
